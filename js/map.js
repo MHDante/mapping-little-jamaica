@@ -217,6 +217,18 @@ export function createMap(container, { onPick, onEmptyClick, onError }) {
     }
     scene.primitives.add(tileset);
 
+    // With requestRenderMode on, Cesium does not always redraw when tiles or
+    // the clipping texture arrive, which left the map blank until the first
+    // gesture. Ask for a frame whenever tiles change, and for the first few
+    // seconds regardless.
+    const redraw = () => scene.requestRender();
+    tileset.tileLoad.addEventListener(redraw);
+    tileset.tileVisible.addEventListener(redraw);
+    tileset.allTilesLoaded.addEventListener(redraw);
+    tileset.initialTilesLoaded.addEventListener(redraw);
+    const warmup = setInterval(redraw, 250);
+    setTimeout(() => clearInterval(warmup), 8000);
+
     const controller = scene.screenSpaceCameraController;
     controller.minimumZoomDistance = 80;
     controller.maximumZoomDistance = MAX_CAMERA_HEIGHT;
