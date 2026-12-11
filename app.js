@@ -30,11 +30,13 @@ function fail(text) {
 
 function loadGoogleMaps(key) {
   return new Promise((resolve, reject) => {
+    // The script's own load event fires before the API is usable, so wait
+    // for Google's callback instead.
+    window.__ljMapsReady = resolve;
     const s = document.createElement("script");
-    s.src = "https://maps.googleapis.com/maps/api/js?loading=async&libraries=maps3d&key=" +
-      encodeURIComponent(key);
+    s.src = "https://maps.googleapis.com/maps/api/js?loading=async&libraries=maps3d" +
+      "&callback=__ljMapsReady&key=" + encodeURIComponent(key);
     s.async = true;
-    s.onload = resolve;
     s.onerror = () => reject(new Error("Google Maps script failed to load"));
     document.head.appendChild(s);
   });
