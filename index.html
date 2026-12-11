@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101410">
+  <title>Mapping Little Jamaica</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #101410; overscroll-behavior: none; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; }
+    #map { position: fixed; inset: 0; }
+    gmp-map-3d { width: 100%; height: 100%; display: block; }
+    #title {
+      position: fixed; z-index: 2; pointer-events: none;
+      top: calc(env(safe-area-inset-top, 0px) + 12px); left: 12px;
+      padding: 8px 12px; border-radius: 10px;
+      background: rgba(16, 20, 16, .72); backdrop-filter: blur(6px);
+      font-weight: 700; font-size: 15px; letter-spacing: .2px;
+      border-left: 4px solid #f6c700;
+    }
+    #title small { display: block; font-weight: 400; font-size: 12px; opacity: .8; }
+    #recenter {
+      position: fixed; z-index: 2;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); right: 12px;
+      min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px;
+      background: #0b8a3e; color: #fff; font: inherit; font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+    }
+    #msg {
+      position: fixed; inset: 0; z-index: 3; display: none;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 24px; background: #101410; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="title">Mapping Little Jamaica<small>Our past. Our present. Our future.</small></div>
+  <button id="recenter" type="button">Recentre</button>
+  <div id="msg"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
