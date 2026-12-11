@@ -104,15 +104,18 @@ h2[tabindex="-1"]:focus:not(:focus-visible), #panel-main:focus:not(:focus-visibl
     visibility: hidden; /* keep layout so History can still scroll it */
   }
   body[data-view="menu"] #panel { visibility: visible; }
-  /* The sheet floats just above the map attribution, which must stay visible. */
+  /* The sheet floats just above the map attribution, which must stay visible.
+     js/map.js measures the attribution and sets --credits-h. */
   #detail {
-    position: fixed; left: 6px; right: 6px; bottom: calc(var(--safe-bottom) + 30px); z-index: 20;
+    position: fixed; left: 6px; right: 6px; z-index: 20;
+    bottom: calc(var(--safe-bottom) + var(--credits-h, 34px) + 6px);
     height: 46dvh; border-radius: 20px; box-shadow: 0 -8px 30px rgba(0, 0, 0, .45);
     border: 1px solid var(--line);
     transition: height 240ms ease;
   }
-  #detail.expanded { height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 72px); }
+  #detail.expanded { height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - var(--credits-h, 34px) - 48px); }
   #detail.dragging { transition: none; }
+  body.sheet-dragging { -webkit-user-select: none; user-select: none; cursor: grabbing; }
   body.detail-open #slot { display: none; }
   #street { position: fixed; inset: 0; z-index: 40; padding-top: var(--safe-top); }
 }
@@ -260,7 +263,7 @@ h2[tabindex="-1"]:focus:not(:focus-visible), #panel-main:focus:not(:focus-visibl
   box-shadow: var(--shadow); backdrop-filter: blur(6px);
 }
 @media (max-width: 899.98px) {
-  #slot { left: 10px; right: 10px; width: auto; transform: none; bottom: calc(var(--safe-bottom) + 34px); }
+  #slot { left: 10px; right: 10px; width: auto; transform: none; bottom: calc(var(--safe-bottom) + max(34px, var(--credits-h, 0px) + 6px)); }
 }
 
 .stepper { display: flex; align-items: center; gap: 10px; }
@@ -284,24 +287,48 @@ h2[tabindex="-1"]:focus:not(:focus-visible), #panel-main:focus:not(:focus-visibl
   background: var(--accent); border: 3px solid var(--ink);
 }
 .scrubber::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); border: 3px solid var(--ink); }
-.ticks { position: relative; height: 44px; }
+/* Era ticks: each button is centred on its point along the track (the thumb
+   centre runs from 14px to 100% - 14px). The first and last are pinned to the
+   ends so their labels don't spill out of the island. A small mark (::before)
+   sits exactly on the point. */
+.ticks { position: relative; height: 44px; margin-top: -8px; }
 .tick {
-  position: absolute; top: 0; left: calc(14px + var(--at) * (100% - 28px)); transform: translateX(-50%);
-  min-height: 44px; max-width: 26%; padding: 0 4px; border: 0; background: none;
-  color: var(--muted); font: inherit; font-size: 12px; line-height: 1.15; cursor: pointer;
+  position: absolute; top: 0; left: calc(14px + var(--at, 0) * (100% - 28px)); transform: translateX(-50%);
+  min-width: 44px; min-height: 44px; max-width: 26%; padding: 12px 4px 0; border: 0; background: none;
+  color: var(--muted); font: inherit; font-size: 12px; line-height: 1.15; text-align: center; cursor: pointer;
+}
+.tick::before {
+  content: ""; position: absolute; top: 0; left: 50%; width: 2px; height: 8px; margin-left: -1px;
+  border-radius: 1px; background: var(--line);
 }
 .tick span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .tick:first-child { transform: translateX(-14px); text-align: left; }
+.tick:first-child::before { left: 14px; }
 .tick:last-child { transform: translateX(calc(-100% + 14px)); text-align: right; }
+.tick:last-child::before { left: auto; right: 13px; margin-left: 0; }
 .tick.current, .tick:hover { color: var(--ink); font-weight: 700; }
+.tick.current::before { background: var(--accent); }
+/* Narrow islands (phones): there is no room for every label, so show only
+   the current era's, on one line; the others keep their mark and tap area.
+   The full name is also in the row above the track. */
+@media (max-width: 560px) {
+  .tick { max-width: 44px; }
+  .tick span { visibility: hidden; }
+  .tick.current { max-width: 48%; z-index: 1; }
+  .tick.current span { visibility: visible; display: block; white-space: nowrap; text-overflow: ellipsis; }
+}
 .timeline-offer:not(:empty) { display: flex; justify-content: center; padding-top: 6px; }
 
 /* ---- Pip detail ------------------------------------------------------- */
 
 #detail { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); overflow: hidden; }
-.sheet-grip { display: flex; justify-content: center; padding: 8px 0 2px; touch-action: none; cursor: grab; }
+.sheet-grip {
+  display: flex; justify-content: center; align-items: center; min-height: 24px; padding: 8px 0 6px;
+  touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none;
+}
 .grip-bar { width: 44px; height: 5px; border-radius: 3px; background: var(--line); }
-.detail-top { padding: 6px 12px; border-bottom: 1px solid var(--line); touch-action: none; }
+.detail-top { padding: 6px 12px; border-bottom: 1px solid var(--line); touch-action: none; -webkit-user-select: none; user-select: none; }
+@media (max-width: 899.98px) { .detail-top { cursor: grab; } }
 .detail-top .back { padding: 0 10px; font-size: 15px; text-align: left; }
 .detail-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px 32px; overscroll-behavior: contain; }
 .detail-scroll h2 { font-size: 26px; margin: 2px 0 8px; }
@@ -333,6 +360,27 @@ h2[tabindex="-1"]:focus:not(:focus-visible), #panel-main:focus:not(:focus-visibl
 #street-status {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0;
   padding: 12px 16px; border-radius: 12px; background: var(--surface); color: var(--ink); max-width: 80%; text-align: center;
+}
+
+/* ---- Map loading ------------------------------------------------------ */
+
+.map-loading {
+  position: absolute; left: 50%; top: 50%; z-index: 4; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 22px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent); color: var(--ink);
+  border: 1px solid var(--line); box-shadow: var(--shadow); font-weight: 600; font-size: 15px;
+  pointer-events: none; transition: opacity 300ms ease;
+}
+.map-loading.done { opacity: 0; }
+.map-loading-spinner {
+  width: 18px; height: 18px; border-radius: 50%; flex: none;
+  border: 3px solid var(--line); border-top-color: var(--accent);
+  animation: lj-spin 900ms linear infinite;
+}
+@keyframes lj-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  /* No spinning: a still accent dot beside the text. */
+  .map-loading-spinner { animation: none; border-color: var(--accent); width: 12px; height: 12px; }
 }
 
 /* ---- Messages --------------------------------------------------------- */

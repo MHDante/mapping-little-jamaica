@@ -51,6 +51,20 @@ export function createMap(container, { onPick, onEmptyClick, onError }) {
   let pendingPips = null;      // [{ pip, style }] waiting for the viewer
   let pendingBg = null;
 
+  // "Loading the map" over the map area until the first tiles are drawn.
+  const loading = document.createElement("div");
+  loading.className = "map-loading";
+  loading.setAttribute("role", "status");
+  loading.innerHTML = '<span class="map-loading-spinner" aria-hidden="true"></span><span>Loading the map…</span>';
+  container.append(loading);
+  let loadingDone = false;
+  const hideLoading = () => {
+    if (loadingDone) return;
+    loadingDone = true;
+    loading.classList.add("done");
+    setTimeout(() => loading.remove(), 400);
+  };
+
   const api = {
     ready: null,
     setBackground(css) {
@@ -229,6 +243,24 @@ export function createMap(container, { onPick, onEmptyClick, onError }) {
     const warmup = setInterval(redraw, 250);
     setTimeout(() => clearInterval(warmup), 8000);
 
+    // Take the loading indication away once the first view has loaded, or a
+    // moment after the first tiles are drawn, whichever comes first.
+    tileset.initialTilesLoaded.addEventListener(hideLoading);
+    const removeFirstVisible = tileset.tileVisible.addEventListener(() => {
+      removeFirstVisible();
+      setTimeout(hideLoading, 1500);
+    });
+
+    // Keep the floating UI (phone sheet, bottom widget) above the map
+    // attribution: publish its height as --credits-h.
+    const credits = v.cesiumWidget.creditContainer;
+    if (credits && window.ResizeObserver) {
+      const publish = () => document.documentElement.style.setProperty(
+        "--credits-h", `${Math.ceil(credits.getBoundingClientRect().height)}px`);
+      new ResizeObserver(publish).observe(credits);
+      publish();
+    }
+
     const controller = scene.screenSpaceCameraController;
     controller.minimumZoomDistance = 80;
     controller.maximumZoomDistance = MAX_CAMERA_HEIGHT;
@@ -270,6 +302,7 @@ export function createMap(container, { onPick, onEmptyClick, onError }) {
 
   api.ready.catch((err) => {
     console.error(err);
+    hideLoading();
     onError(err.message || "The map failed to load. Check your connection and try again.");
   });
 

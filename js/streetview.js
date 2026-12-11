@@ -41,16 +41,37 @@ function bearing(a, b) {
 // readable message when there is no imagery nearby.
 export async function showStreetView(container, pip) {
   await loadMapsScript();
-  const { StreetViewPanorama, StreetViewService } = await google.maps.importLibrary("streetView");
+  const lib = await google.maps.importLibrary("streetView");
+  const { StreetViewPanorama, StreetViewService } = lib;
+  // Use the library's own enum values (not guessed strings).
+  const Source = lib.StreetViewSource || google.maps.StreetViewSource;
+  const Preference = lib.StreetViewPreference || google.maps.StreetViewPreference;
   if (!service) service = new StreetViewService();
 
   const target = { lat: pip.lat, lng: pip.lng };
   const from = pip.street ? { lat: pip.street.lat, lng: pip.street.lng } : target;
-  let data;
-  try {
-    ({ data } = await service.getPanorama({ location: from, radius: 80, source: "outdoor", preference: "nearest" }));
-  } catch (err) {
-    console.warn(err);
+  // "The view from the street": only Google's own outdoor imagery. Multiple
+  // `sources` are intersected, so GOOGLE + OUTDOOR excludes user-contributed
+  // photospheres and indoor collections. (`source`, singular, is deprecated.)
+  const request = {
+    location: from,
+    radius: 80,
+    sources: [Source.GOOGLE, Source.OUTDOOR],
+    preference: Preference.NEAREST,
+  };
+  // getPanorama rejects on ZERO_RESULTS; treat that as "nothing here".
+  const find = async (radius) => {
+    try {
+      const { data } = await service.getPanorama({ ...request, radius });
+      return data && data.location && data.location.pano ? data : null;
+    } catch (err) {
+      console.warn(err);
+      return null;
+    }
+  };
+  // The lot may sit back from the road: if nothing is within 80 m, look wider.
+  const data = (await find(80)) || (await find(200));
+  if (!data) {
     throw new Error("There is no street-level imagery near this place.");
   }
   const at = data.location.latLng;

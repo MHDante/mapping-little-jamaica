@@ -7,7 +7,14 @@ export function h(tag, props, ...children) {
     if (value == null || value === false) continue;
     if (key.startsWith("on") && typeof value === "function") node.addEventListener(key.slice(2), value);
     else if (key === "class") node.className = value;
-    else if (key === "style" && typeof value === "object") Object.assign(node.style, value);
+    else if (key === "style" && typeof value === "object") {
+      // Custom properties ("--at") are ignored by Object.assign; use setProperty.
+      for (const [prop, v] of Object.entries(value)) {
+        if (v == null) continue;
+        if (prop.startsWith("--")) node.style.setProperty(prop, String(v));
+        else node.style[prop] = v;
+      }
+    }
     else if (key === "dataset") Object.assign(node.dataset, value);
     else if (value === true) node.setAttribute(key, "");
     else node.setAttribute(key, value);
