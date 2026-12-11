@@ -2,5 +2,5 @@
 // must be restricted in Google Cloud Console to this site's domain (HTTP
 // referrer restriction) and to the Maps JavaScript API only.
 window.LJ_CONFIG = {
-  googleMapsKey: "PASTE_KEY_HERE",
+  googleMapsKey: "AIzaSyCTbp1SxhOoVXy3bUsZEPl68oC0GP-cPaU",
 };
