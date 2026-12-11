@@ -12,13 +12,17 @@ const BOUNDARY = [
   { lat: 43.6705, lng: -79.4650 }, // Keele & St. Clair
 ];
 
-// The camera may not leave this box (boundary plus a small margin).
-const CAMERA_BOUNDS = { north: 43.7200, south: 43.6680, west: -79.4830, east: -79.4270 };
+// The point the camera looks at is kept inside this box (the boundary's extent).
+const FOCUS_BOUNDS = { north: 43.7170, south: 43.6705, west: -79.4790, east: -79.4300 };
+
+// Hard limit on the camera itself. It sits well behind the point it looks at,
+// so this box is the focus box plus room for that offset.
+const CAMERA_BOUNDS = { north: 43.7500, south: 43.6370, west: -79.5250, east: -79.3840 };
 
 const HOME_VIEW = {
   center: { lat: 43.6950, lng: -79.4500, altitude: 150 }, // near Eglinton & Oakwood
   range: 2200,
-  tilt: 60,
+  tilt: 45,
   heading: 20,
 };
 
@@ -63,35 +67,13 @@ async function init() {
     defaultUIHidden: true,
     bounds: CAMERA_BOUNDS,
     minAltitude: 120,
-    maxAltitude: 3500,
-    maxTilt: 75,
+    maxAltitude: 3000,
+    maxTilt: 50,
   });
   map.addEventListener("gmp-error", () =>
     fail("The 3D map could not start on this device or browser."));
 
   const clamp = AltitudeMode ? AltitudeMode.CLAMP_TO_GROUND : "clamp-to-ground";
-
-  // Dim everything outside the boundary: a large polygon with the project
-  // area cut out as a hole.
-  const world = [
-    { lat: 44.3, lng: -80.3 }, { lat: 44.3, lng: -78.6 },
-    { lat: 43.1, lng: -78.6 }, { lat: 43.1, lng: -80.3 },
-  ];
-  const mask = new Polygon3DElement({
-    altitudeMode: clamp,
-    fillColor: "rgba(16, 20, 16, 0.78)",
-    strokeColor: "rgba(0, 0, 0, 0)",
-    strokeWidth: 0,
-  });
-  // The property names changed between API versions; set whichever exists.
-  if ("path" in mask) {
-    mask.path = world;
-    mask.innerPaths = [BOUNDARY];
-  } else {
-    mask.outerCoordinates = world;
-    mask.innerCoordinates = [BOUNDARY];
-  }
-  map.append(mask);
 
   // Gold outline on the boundary itself.
   const outline = new Polygon3DElement({
@@ -104,6 +86,19 @@ async function init() {
   if ("path" in outline) outline.path = BOUNDARY;
   else outline.outerCoordinates = BOUNDARY;
   map.append(outline);
+
+  // When a gesture ends with the view centred outside the area, ease it back.
+  map.addEventListener("gmp-steadychange", (e) => {
+    if (!e.isSteady || !map.center) return;
+    const c = map.center;
+    const lat = Math.min(FOCUS_BOUNDS.north, Math.max(FOCUS_BOUNDS.south, c.lat));
+    const lng = Math.min(FOCUS_BOUNDS.east, Math.max(FOCUS_BOUNDS.west, c.lng));
+    if (Math.abs(lat - c.lat) < 1e-5 && Math.abs(lng - c.lng) < 1e-5) return;
+    map.flyCameraTo({
+      endCamera: { center: { lat, lng, altitude: c.altitude }, range: map.range, tilt: map.tilt, heading: map.heading },
+      durationMillis: 400,
+    });
+  });
 
   document.getElementById("map").append(map);
 
