@@ -29,23 +29,29 @@ export function h(tag, props, ...children) {
 let uid = 0;
 export const nextId = (prefix) => `${prefix}-${++uid}`;
 
-// A neutral placeholder picture: blocks in the current palette's colours.
-export function placeholderImage(seed, label = "Placeholder image") {
-  let n = 0;
-  for (const ch of String(seed)) n = (n * 31 + ch.charCodeAt(0)) >>> 0;
-  const r = (i) => ((n >>> (i * 3)) & 7) / 7;
-  const svg = `
-    <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <rect width="320" height="180" style="fill:var(--raised)"/>
-      <rect x="${20 + r(1) * 40}" y="${60 + r(2) * 30}" width="${70 + r(3) * 30}" height="200" style="fill:var(--line)"/>
-      <rect x="${130 + r(4) * 30}" y="${30 + r(5) * 40}" width="${60 + r(6) * 30}" height="200" style="fill:var(--surface)"/>
-      <rect x="${220 + r(7) * 20}" y="${80 + r(8) * 20}" width="80" height="200" style="fill:var(--line)"/>
-      <circle cx="${250 - r(9) * 30}" cy="40" r="16" style="fill:var(--accent)" opacity=".7"/>
-    </svg>`;
-  const fig = h("div", { class: "ph-image", role: "img", "aria-label": label });
-  fig.innerHTML = svg;
-  fig.append(h("span", { class: "ph-label" }, label));
-  return fig;
+// Links to pictures and sources on other sites: [{ label, url }]. They open
+// in a new tab; nothing from those sites is embedded here.
+export function linkList(links, className = "links") {
+  if (!links || !links.length) return null;
+  return h("ul", { class: className },
+    links.map((l) => h("li", {},
+      h("a", { href: l.url, target: "_blank", rel: "noopener noreferrer" },
+        l.label, h("span", { class: "visually-hidden" }, " (opens in a new tab)")))));
+}
+
+// Dated entries with no place on the map: [{ year, yearLabel, title, text, links }].
+// Each folds open on click.
+export function eventList(events, label) {
+  if (!events || !events.length) return null;
+  return h("section", { class: "events" },
+    h("h3", {}, label, " ", h("span", { class: "count" }, `(${events.length})`)),
+    h("ul", {}, events.map((e) => h("li", {},
+      h("details", {},
+        h("summary", {},
+          h("span", { class: "event-year" }, e.yearLabel || (e.year != null ? String(e.year) : "")),
+          h("span", { class: "event-title" }, e.title)),
+        e.text ? h("p", {}, e.text) : null,
+        linkList(e.links))))));
 }
 
 // Searchable list of pips.

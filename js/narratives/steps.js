@@ -1,7 +1,7 @@
 // The default personality: a fixed sequence of stops walked with previous /
 // next. Blocks, Community Spaces and Barriers use it for now.
 
-import { h, pipList } from "../ui.js";
+import { h, pipList, eventList } from "../ui.js";
 import { narrativeHeader, stepper } from "./shared.js";
 
 export const steps = {
@@ -24,7 +24,8 @@ export const steps = {
                 label: "Places in this stop",
                 entries: ctx.entries(i),
                 onOpen: ctx.actions.openPip,
-              }))
+              }),
+              eventList(stop.events, "From the archive, not on the map"))
           : null,
       );
     });

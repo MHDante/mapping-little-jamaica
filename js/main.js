@@ -27,6 +27,14 @@ NARRATIVES.forEach((narrative) => {
     for (const pip of stop.pips || []) ENTRIES.push({ pip, narrative, stop, stopIndex });
   });
 });
+// The first entry of each place (pips share a place through `place` in
+// data/narratives.js) is its "primary": base mode draws only that one.
+const seenPlaces = new Set();
+for (const e of ENTRIES) {
+  const key = e.pip.place;
+  e.primary = !key || !seenPlaces.has(key);
+  if (key) seenPlaces.add(key);
+}
 const ENTRY_BY_ID = new Map();
 for (const e of ENTRIES) {
   if (ENTRY_BY_ID.has(e.pip.id)) console.warn(`Duplicate pip id "${e.pip.id}" in data/narratives.js`);

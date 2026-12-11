@@ -2,7 +2,7 @@
 // previous / next. Dragging the scrubber scrolls the eras in the column in
 // step; clicking an era moves the scrubber. Pips are listed in time order.
 
-import { h, pipList, nextId } from "../ui.js";
+import { h, pipList, nextId, eventList } from "../ui.js";
 import { narrativeHeader, endOffer } from "./shared.js";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -55,10 +55,11 @@ export const historyEras = {
           label: `Places, ${era.title}`,
           entries: ctx.entries(i),
           sort: byYear,
-          meta: (e) => (e.pip.year != null ? String(e.pip.year) : ""),
+          meta: (e) => e.pip.yearLabel || (e.pip.year != null ? String(e.pip.year) : ""),
           onOpen: ctx.actions.openPip,
           searchable: false,
         }),
+        eventList(era.events, "Also in this era, not on the map"),
       ));
 
     // One search box across all eras.

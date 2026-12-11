@@ -1,7 +1,7 @@
 // Base mode: outside any narrative. Logo, bio, an invitation to start the
 // tour, and every pip on the map and in one searchable list.
 
-import { h, pipList } from "../ui.js";
+import { h, pipList, linkList } from "../ui.js";
 import { SITE } from "../../data/site.js";
 
 export const base = {
@@ -12,6 +12,11 @@ export const base = {
         SITE.wordmark.map((line) => h("span", {}, line))),
       h("p", { class: "tagline" }, SITE.tagline),
       SITE.bio.map((p) => h("p", { class: "bio" }, p)),
+      SITE.credit
+        ? h("section", { class: "credit" },
+            h("p", {}, SITE.credit.text),
+            linkList(SITE.credit.links))
+        : null,
 
       h("section", { class: "card invite" },
         h("h2", {}, SITE.invitation.title),
@@ -43,7 +48,8 @@ export const base = {
     return { title: SITE.wordmark.join(" "), subtitle: "Explore the neighbourhood" };
   },
 
-  pipStyle() {
-    return { show: true, emphasis: "normal" };
+  // A place with pips in several narratives is drawn once (its first pip).
+  pipStyle(entry) {
+    return { show: entry.primary !== false, emphasis: "normal" };
   },
 };

@@ -2,7 +2,7 @@
 // left column; on phone it is a bottom sheet that replaces the bottom widget
 // and can be dragged up (or scrolled) to see more.
 
-import { h, placeholderImage } from "./ui.js";
+import { h, linkList } from "./ui.js";
 
 export function createDetail(root, { onBack, onStreetView, isPhone }) {
   const backLabel = h("span", {});
@@ -113,10 +113,11 @@ export function createDetail(root, { onBack, onStreetView, isPhone }) {
       backLabel.textContent = back;
       const facts = pip.facts || [];
       const description = [].concat(pip.description || []);
-      scroll.replaceChildren(
-        placeholderImage(pip.id, "Placeholder image"),
+      const when = pip.yearLabel || (pip.year != null ? String(pip.year) : "");
+      // replaceChildren would print a null as the text "null": filter them out.
+      scroll.replaceChildren(...[
         h("p", { class: "kicker" }, narrative.title, stop ? ` · ${stop.title}` : "",
-          pip.year != null ? ` · ${pip.year}` : ""),
+          when ? ` · ${when}` : ""),
         h("h2", { id: "detail-title", tabindex: "-1" }, pip.name),
         pip.summary ? h("p", { class: "summary" }, pip.summary) : null,
         h("button", { type: "button", class: "btn primary wide", onclick: () => onStreetView(entry) },
@@ -127,10 +128,13 @@ export function createDetail(root, { onBack, onStreetView, isPhone }) {
         facts.length
           ? h("section", { class: "facts" }, h("h3", {}, "Factoids"), h("ul", {}, facts.map((f) => h("li", {}, f))))
           : null,
-        h("section", { class: "gallery" }, h("h3", {}, "Pictures"),
-          h("div", { class: "gallery-grid" },
-            [1, 2, 3, 4].map((n) => placeholderImage(`${pip.id}-${n}`, `Placeholder picture ${n}`)))),
-      );
+        // Pictures and sources live on other sites: links only, never embedded.
+        pip.links && pip.links.length
+          ? h("section", { class: "sources" }, h("h3", {}, "Pictures and sources"),
+              h("p", { class: "sources-note" }, "These open on other websites."),
+              linkList(pip.links))
+          : null,
+      ].filter(Boolean));
       scroll.scrollTop = 0;
       setExpanded(false);
       root.hidden = false;

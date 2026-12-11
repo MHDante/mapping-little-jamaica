@@ -1,7 +1,9 @@
 // Site text and palettes: everything about the look and the words of the
 // shell lives here, so it can be edited in one place.
 //
-// ALL OF THIS IS PLACEHOLDER. The real logo, bio and palettes are not decided.
+// The wordmark and palettes are still stand-ins; the bio is from Marcus
+// Pereira's walking tour ("About Little Jamaica") and Reclaim Rebuild Eg
+// West's own description of itself.
 
 export const SITE = {
   // The wordmark stands in for a logo: two lines of text.
@@ -10,15 +12,25 @@ export const SITE = {
 
   // Short bio shown in base mode. One string per paragraph.
   bio: [
-    "Placeholder bio: a sentence or two about who is making this map and why goes here.",
-    "Placeholder: a line inviting people to explore and to add their own places goes here.",
+    "Little Jamaica, also known as “Eg West”, “Eglinton West” or simply “Eglinton”, is a three-kilometre stretch along Eglinton Avenue West, from Keele Street to Marlee Avenue in Toronto. Since the 1960s the neighbourhood has been a home and place of belonging for Caribbean and African communities, developing into a vibrant cultural and commercial hub.",
+    "In recent years Little Jamaica has undergone significant change, shaped by intensifying gentrification, prolonged transit construction and the impacts of the COVID-19 pandemic. Despite these challenges, the community continues to endure as one of Toronto's vital ethnic enclaves, contributing to the cultural life and multicultural character of the city.",
   ],
+
+  // Who the words come from, shown under the bio. `links` open in a new tab.
+  credit: {
+    text: "The stories on this map come from Marcus Pereira's Little Jamaica Walking Tour and his Little Jamaica Resistance Archive. Marcus is a lifelong resident of Little Jamaica and the founder of Reclaim Rebuild Eg West (RREW): founded in 2020, a Toronto-based, youth-led advocacy group dedicated to preserving the vibrant cultural heritage of Little Jamaica.",
+    links: [
+      { label: "@reclaimrebuildegwest on Instagram", url: "https://www.instagram.com/reclaimrebuildegwest/" },
+      { label: "About Reclaim Rebuild Eg West", url: "https://www.reclaimrebuildegwest.com/about" },
+      { label: "The Little Jamaica Heritage Zine Project", url: "https://www.reclaimrebuildegwest.com/little-jamaica-heritage-zine-project" },
+    ],
+  },
 
   // The invitation card that starts the tour (it always starts with the first
   // narrative in data/narratives.js).
   invitation: {
     title: "Take the tour",
-    text: "Placeholder: a short line inviting people to walk through the four narratives, starting with Blocks.",
+    text: "Walk through Little Jamaica in four parts: its blocks, its history, its community spaces, and the barriers and challenges it has faced.",
     button: "Start the tour",
   },
 

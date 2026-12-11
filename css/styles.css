@@ -153,6 +153,8 @@ h2[tabindex="-1"]:focus:not(:focus-visible), #panel-main:focus:not(:focus-visibl
 .kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
 .tagline { color: var(--muted); font-style: italic; margin-bottom: 1em; }
 .bio { color: var(--ink); }
+.credit { color: var(--muted); font-size: 15px; margin-top: 12px; }
+.credit .links { margin-top: 6px; }
 .intro { color: var(--muted); }
 
 .card {
@@ -218,6 +220,25 @@ h2[tabindex="-1"]:focus:not(:focus-visible), #panel-main:focus:not(:focus-visibl
 .pip-name { flex: 1; }
 .pip-meta { color: var(--muted); font-size: 13px; text-align: right; }
 .empty { color: var(--muted); font-style: italic; padding: 6px 10px; }
+
+/* Dated entries with no place on the map, folded */
+.events { margin-top: 14px; }
+.events h3 { font-size: 15px; margin-bottom: 8px; }
+.events > ul { list-style: none; margin: 0; padding: 0; }
+.events details { border-radius: 10px; }
+.events details[open] { background: var(--surface); padding-bottom: 8px; margin-bottom: 4px; }
+.events summary {
+  display: flex; gap: 10px; align-items: baseline; min-height: 44px; padding: 10px 10px;
+  border-radius: 10px; cursor: pointer; list-style: none;
+}
+.events summary::-webkit-details-marker { display: none; }
+.events summary::before { content: "\25B8"; color: var(--muted); flex: none; }
+.events details[open] summary::before { content: "\25BE"; }
+.events summary:hover { background: var(--raised); }
+.event-year { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; flex: none; min-width: 4.5em; }
+.event-title { flex: 1; }
+.events details > p, .events details > .links { margin: 4px 12px 8px 28px; }
+.events details > .links { padding-left: 16px; font-size: 14px; }
 
 /* ---- On the map ------------------------------------------------------- */
 
@@ -334,19 +355,18 @@ h2[tabindex="-1"]:focus:not(:focus-visible), #panel-main:focus:not(:focus-visibl
 .detail-scroll h2 { font-size: 26px; margin: 2px 0 8px; }
 .summary { color: var(--muted); font-size: 17px; }
 .detail-scroll > .btn { margin: 6px 0 16px; }
-.facts, .gallery { margin-top: 18px; }
-.facts h3, .gallery h3 { font-size: 15px; margin-bottom: 8px; }
+.facts, .sources { margin-top: 18px; }
+.facts h3, .sources h3 { font-size: 15px; margin-bottom: 8px; }
 .facts ul { margin: 0; padding-left: 20px; }
 .facts li { margin-bottom: 6px; }
-.gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sources-note { color: var(--muted); font-size: 13px; margin: 0 0 6px; }
 
-.ph-image { position: relative; border-radius: 12px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--raised); margin-bottom: 14px; }
-.gallery-grid .ph-image { margin: 0; aspect-ratio: 4 / 3; }
-.ph-image svg { display: block; width: 100%; height: 100%; }
-.ph-label {
-  position: absolute; left: 8px; bottom: 6px; font-size: 11px; font-weight: 700;
-  padding: 2px 6px; border-radius: 6px; background: var(--bg); color: var(--muted);
-}
+/* Links to pictures and sources on other sites (pip detail, events, credit) */
+.links { margin: 0; padding-left: 20px; }
+.links li { margin-bottom: 6px; }
+.links a { color: var(--ink); text-decoration-color: var(--accent); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.links a:hover { color: var(--accent); }
+.links a::after { content: " \2197"; color: var(--muted); }
 
 /* ---- Street View ------------------------------------------------------ */
 
