@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101410">
   <title>Mapping Little Jamaica</title>
+  <link href="https://cesium.com/downloads/cesiumjs/releases/1.148.1/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
   <style>
     html, body { margin: 0; height: 100%; background: #101410; overscroll-behavior: none; }
     body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #fff; }
     #map { position: fixed; inset: 0; }
-    gmp-map-3d { width: 100%; height: 100%; display: block; }
+    #map .cesium-viewer, #map .cesium-widget, #map canvas { width: 100%; height: 100%; }
     #title {
       position: fixed; z-index: 2; pointer-events: none;
       top: calc(env(safe-area-inset-top, 0px) + 12px); left: 12px;
@@ -21,7 +22,7 @@
     #title small { display: block; font-weight: 400; font-size: 12px; opacity: .8; }
     #recenter {
       position: fixed; z-index: 2;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); right: 12px;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 40px); right: 12px;
       min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px;
       background: #0b8a3e; color: #fff; font: inherit; font-weight: 600;
       box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
@@ -39,7 +40,8 @@
   <button id="recenter" type="button">Recentre</button>
   <div id="msg"></div>
 
-  <script src="config.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.148.1/Build/Cesium/Cesium.js"></script>
+  <script src="config.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
